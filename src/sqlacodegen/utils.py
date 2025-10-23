@@ -59,90 +59,9 @@ def get_common_fk_constraints(
     return c1.union(c2)
 
 
-def uses_default_name(constraint: Constraint | Index) -> bool:
-    if not constraint.name or constraint.table is None:
-        return True
-
-    table = constraint.table
-    values: dict[str, Any] = {
-        "table_name": table.name,
-        "constraint_name": constraint.name,
-    }
-    if isinstance(constraint, (Index, ColumnCollectionConstraint)):
-        values.update(
-            {
-                "column_0N_name": "".join(col.name for col in constraint.columns),
-                "column_0_N_name": "_".join(col.name for col in constraint.columns),
-                "column_0N_label": "".join(
-                    col.label(col.name).name for col in constraint.columns
-                ),
-                "column_0_N_label": "_".join(
-                    col.label(col.name).name for col in constraint.columns
-                ),
-                "column_0N_key": "".join(
-                    col.key for col in constraint.columns if col.key
-                ),
-                "column_0_N_key": "_".join(
-                    col.key for col in constraint.columns if col.key
-                ),
-            }
-        )
-        if constraint.columns:
-            columns = constraint.columns.values()
-            values.update(
-                {
-                    "column_0_name": columns[0].name,
-                    "column_0_label": columns[0].label(columns[0].name).name,
-                    "column_0_key": columns[0].key,
-                }
-            )
-
-    if isinstance(constraint, Index):
-        key = "ix"
-    elif isinstance(constraint, CheckConstraint):
-        key = "ck"
-    elif isinstance(constraint, UniqueConstraint):
-        key = "uq"
-    elif isinstance(constraint, PrimaryKeyConstraint):
-        key = "pk"
-    elif isinstance(constraint, ForeignKeyConstraint):
-        key = "fk"
-        values.update(
-            {
-                "referred_table_name": constraint.referred_table,
-                "referred_column_0_name": constraint.elements[0].column.name,
-                "referred_column_0N_name": "".join(
-                    fk.column.name for fk in constraint.elements
-                ),
-                "referred_column_0_N_name": "_".join(
-                    fk.column.name for fk in constraint.elements
-                ),
-                "referred_column_0_label": constraint.elements[0]
-                .column.label(constraint.elements[0].column.name)
-                .name,
-                "referred_fk.column_0N_label": "".join(
-                    fk.column.label(fk.column.name).name for fk in constraint.elements
-                ),
-                "referred_fk.column_0_N_label": "_".join(
-                    fk.column.label(fk.column.name).name for fk in constraint.elements
-                ),
-                "referred_fk.column_0_key": constraint.elements[0].column.key,
-                "referred_fk.column_0N_key": "".join(
-                    fk.column.key for fk in constraint.elements if fk.column.key
-                ),
-                "referred_fk.column_0_N_key": "_".join(
-                    fk.column.key for fk in constraint.elements if fk.column.key
-                ),
-            }
-        )
-    else:
-        raise TypeError(f"Unknown constraint type: {constraint.__class__.__qualname__}")
-
-    try:
-        convention: str = table.metadata.naming_convention[key]
-        return constraint.name == (convention % values)
-    except KeyError:
-        return False
+def uses_default_name(constraint: (Constraint | Index)) -> bool:
+    """TODO: Implement this function"""
+    return constraint.name is None
 
 
 def render_callable(
